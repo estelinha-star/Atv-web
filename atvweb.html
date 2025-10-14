@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Loja de Bolos </title>
+  <style>
+    body {
+      background-color: #e0f7fa;
+      font-family: Arial, sans-serif;
+      padding: 20px;
+    }
+
+    h1 {
+      color: #006064;
+    }
+
+    input, button {
+      margin: 5px;
+      padding: 6px;
+      font-size: 14px;
+    }
+    button {
+      background-color: #00838f;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #006064;
+    }
+
+    ul {
+      list-style-type: none;
+      padding: 0;
+    }
+
+    li {
+      background-color: white;
+      margin: 5px 0;
+      padding: 8px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    .acoes button {
+      margin-left: 10px;
+      background-color: #d32f2f;
+    }
+
+    .acoes button:hover {
+      background-color: #b71c1c;
+    }
+
+    resultado {
+      font-weight: bold;
+      margin-top: 10px;
+      color: #004d40;
+    }
+  </style>
+</head>
+<body>
+<h1>Loja de Bolos Da Querén & Estela Vitória</h1>
+
+  
+  <p>
+    Nome do Bolo: <input type="text" id="nomeBolo">
+    Preço: <input type="number" id="precoBolo">
+    <button onclick="adicionarOuEditarBolo()">Salvar Bolo</button>
+    <input type="hidden" id="idEditando" value="">
+  </p>
+
+  
+  <p>
+    <button onclick="mostrarTodos()">Listar Todos</button>
+    <button onclick="filtrarPreco()">Bolos até R$30</button>
+    <button onclick="mostrarQuantidade()">Quantidade</button>
+    <button onclick="mostrarPrimeiro()">Primeiro</button>
+    <button onclick="mostrarUltimo()">Último</button>
+    <button onclick="mediaPrecos()">Média de Preços</button>
+    <button onclick="cadastrarLote()">Cadastrar Vários</button>
+  </p>
+  <h3>Lista de Bolos:</h3>
+  <ul id="lista-bolos"></ul>
+
+  
+  <p id="resultado"></p>
+
+  <script>
+    var bolos = [];
+    var proximoId = 1;
+
+    function adicionarOuEditarBolo() {
+      var nome = document.getElementById("nomeBolo").value;
+      var preco = parseFloat(document.getElementById("precoBolo").value);
+      var idEditando = document.getElementById("idEditando").value;
+
+      if (nome == "" || isNaN(preco)) {
+        alert("Preencha o nome e o preço corretamente.");
+        return;
+      }
+      if (idEditando === "") {
+        var novoBolo = {
+          id: proximoId++,
+          nome: nome,
+          preco: preco
+        };
+        bolos.push(novoBolo);
+      } else {
+        for (var i = 0; i < bolos.length; i++) {
+          if (bolos[i].id == idEditando) {
+            bolos[i].nome = nome;
+            bolos[i].preco = preco;
+          }
+        }
+        document.getElementById("idEditando").value = "";
+      }
+      document.getElementById("nomeBolo").value = "";
+      document.getElementById("precoBolo").value = "";
+      mostrarTodos();
+    }
+
+    function mostrarTodos() {
+      var lista = document.getElementById("lista-bolos");
+      lista.innerHTML = "";
+
+      for (var i = 0; i < bolos.length; i++) {
+        var item = document.createElement("li");
+        item.innerHTML = bolos[i].id + " - " + bolos[i].nome + " - R$ " + bolos[i].preco.toFixed(2);
+
+        
+        var div = document.createElement("div");
+        div.className = "acoes";
+        var btnEditar = document.createElement("button");
+        btnEditar.textContent = "Editar";
+        btnEditar.onclick = (function(bolo) {
+          return function() {
+            document.getElementById("nomeBolo").value = bolo.nome;
+            document.getElementById("precoBolo").value = bolo.preco;
+            document.getElementById("idEditando").value = bolo.id;
+          };
+        })(bolos[i]);
+        var btnExcluir = document.createElement("button");
+        btnExcluir.textContent = "Excluir";
+        btnExcluir.onclick = (function(id) {
+          return function() {
+            excluirBolo(id);
+          };
+        })(bolos[i].id);
+
+        div.appendChild(btnEditar);
+        div.appendChild(btnExcluir);
+        item.appendChild(div);
+        lista.appendChild(item);
+      }
+
+      document.getElementById("resultado").innerText = "";
+    }
+    function excluirBolo(id) {
+      var novaLista = [];
+      for (var i = 0; i < bolos.length; i++) {
+        if (bolos[i].id !== id) {
+          novaLista.push(bolos[i]);
+        }
+      }
+      bolos = novaLista;
+      mostrarTodos();
+    }
+
+    function filtrarPreco() {
+      var lista = document.getElementById("lista-bolos");
+      lista.innerHTML = "";
+
+      for (var i = 0; i < bolos.length; i++) {
+        if (bolos[i].preco <= 30) {
+          var item = document.createElement("li");
+          item.innerText = bolos[i].id + " - " + bolos[i].nome + " - R$ " + bolos[i].preco.toFixed(2);
+          lista.appendChild(item);
+        }
+      }
+
+      document.getElementById("resultado").innerText = "Bolos até R$30 listados.";
+    }
+
+    function mostrarQuantidade() {
+      document.getElementById("resultado").innerText = "Total de bolos: " + bolos.length;
+    }
+
+    function mostrarPrimeiro() {
+      if (bolos.length > 0) {
+        var primeiro = bolos[0];
+        document.getElementById("resultado").innerText = "Primeiro bolo: " + primeiro.nome + " - R$ " + primeiro.preco.toFixed(2);
+      } else {
+      document.getElementById("resultado").innerText = "Nenhum bolo cadastrado.";
+      }
+    }
+
+    function mostrarUltimo() {
+      if (bolos.length > 0) {
+        var ultimo = bolos[bolos.length - 1];
+        document.getElementById("resultado").innerText = "Último bolo: " + ultimo.nome + " - R$ " + ultimo.preco.toFixed(2);
+      } else {
+        document.getElementById("resultado").innerText = "Nenhum bolo cadastrado.";
+      }
+    }
+
+    function mediaPrecos() {
+      if (bolos.length === 0) {
+      document.getElementById("resultado").innerText = "Nenhum bolo para calcular média.";
+        return;
+      }
+
+      var soma = 0;
+      for (var i = 0; i < bolos.length; i++) {
+        soma += bolos[i].preco;
+      }
+
+      var media = soma / bolos.length;
+      document.getElementById("resultado").innerText = "Média dos preços: R$ " + media.toFixed(2);
+    }
+
+    function cadastrarLote() {
+      var b1 = { id: proximoId++, nome: "Bolo de Chocolate", preco: 25 };
+      var b2 = { id: proximoId++, nome: "Bolo de Morango", preco: 28 };
+      var b3 = { id: proximoId++, nome: "Bolo de Leite Ninho", preco: 35 };
+      bolos.push(b1);
+      bolos.push(b2);
+      bolos.push(b3);
+
+      mostrarTodos();
+    }
+  </script>
+
+</body>
+</html>
+
